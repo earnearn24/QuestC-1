@@ -26,6 +26,8 @@ create table if not exists public.todos (
   created_at timestamptz not null default now()
 );
 create index if not exists todos_user_id_idx on public.todos (user_id);
+-- (추가 2026-12-15) 마감 시각. 이미 표를 만든 뒤라면 이 줄이 칸만 더한다.
+alter table public.todos add column if not exists due_time time;
 
 -- ============================================================
 -- 2. RLS: 로그인한 사람은 자기 행만 읽고 쓸 수 있다

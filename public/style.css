@@ -76,6 +76,7 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.6); }
 .add .prompt { color: var(--accent); align-self: center; }
 #title { flex: 1; min-width: 0; }
 #due { width: 150px; }
+#due-time { width: 110px; }
 .add button { color: var(--ink-hi); border-color: var(--accent-dim); letter-spacing: .1em; }
 
 /* ---------- 할 일 목록 ---------- */
@@ -110,6 +111,11 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.6); }
 .due { flex: none; padding: 0 6px; color: var(--ink-lo); font-size: .86em; white-space: nowrap; border: 1px solid var(--line); }
 .due.is-today { background: var(--ink-hi); border-color: var(--ink-hi); color: #000; font-weight: 700; }
 .due.is-over { color: var(--warn); border-color: #4a2e27; }
+/* 1시간 이내 마감: 반전 화면이 깜박인다 (BBS 경고문처럼) */
+.due.is-soon { background: var(--warn); border-color: var(--warn); color: #000; font-weight: 700; animation: soon-blink 1s steps(1, end) infinite; }
+.item:has(.due.is-soon) { box-shadow: inset 3px 0 0 var(--warn); }
+@keyframes soon-blink { 50% { background: transparent; color: var(--warn); } }
+@media (prefers-reduced-motion: reduce) { .due.is-soon { animation: none; } }
 .del { flex: none; border: 0; color: var(--ink-faint); padding: 0 6px; font-size: 1em; }
 .del:hover:not(:disabled) { color: var(--warn); background: none; }
 
@@ -209,6 +215,6 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.6); }
   .add { flex-wrap: wrap; }
   .add .prompt { display: none; }
   #title { flex-basis: 100%; }
-  #due { flex: 1; width: auto; }
+  #due, #due-time { flex: 1; width: auto; }
   .item::before { display: none; }
 }

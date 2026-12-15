@@ -63,11 +63,11 @@ async function fakeFetch(url, init) {
     const sub = userOf(headers);
     const mine = rows.filter((r) => r.user_id === sub); // ← RLS 흉내
     const idEq = u.searchParams.get('id')?.replace('eq.', '');
-    const pick = (r) => ({ id: r.id, title_enc: r.title_enc, due_date: r.due_date, done: r.done });
+    const pick = (r) => ({ id: r.id, title_enc: r.title_enc, due_date: r.due_date, due_time: r.due_time ?? null, done: r.done });
     if (init.method === 'GET') return json(200, mine.map(pick));
     if (init.method === 'POST') {
       if (!sub) return json(401, {});
-      const r = { id: nextId++, user_id: sub, title_enc: body.title_enc, due_date: body.due_date, done: false };
+      const r = { id: nextId++, user_id: sub, title_enc: body.title_enc, due_date: body.due_date, due_time: body.due_time ?? null, done: false };
       rows.push(r);
       return json(201, [pick(r)]);
     }

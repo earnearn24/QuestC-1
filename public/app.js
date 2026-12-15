@@ -64,7 +64,38 @@ function handleError(err) {
 }
 
 // ---------- 할 일 목록 ----------
-function makeItem(todo, today) {
+// 마감 배지: 날짜(+시각)를 보고 '오늘 마감 / 1시간 이내(깜박임) / 마감 지남'을 정한다
+function dueAt(todo) {
+  // 시각이 없으면 그날 끝(23:59)까지를 마감으로 본다
+  const [y, m, d] = todo.dueDate.split('-').map(Number);
+  const [hh, mm] = (todo.dueTime || '23:59').split(':').map(Number);
+  return new Date(y, m - 1, d, hh, mm, todo.dueTime ? 0 : 59);
+}
+
+function paintDue(due, todo) {
+  const today = todayString();
+  const time = todo.dueTime ? ` ${todo.dueTime}` : '';
+  due.classList.remove('is-today', 'is-over', 'is-soon');
+  if (todo.done) {
+    due.textContent = `마감 ${todo.dueDate}${time}`;
+    return;
+  }
+  const left = dueAt(todo) - Date.now();
+  if (left < 0) {
+    due.classList.add('is-over');
+    due.textContent = `마감 지남 ${todo.dueDate}${time}`;
+  } else if (todo.dueTime && left <= 60 * 60 * 1000) {
+    due.classList.add('is-soon');
+    due.textContent = `${Math.max(1, Math.ceil(left / 60000))}분 남음 ·${time}`;
+  } else if (todo.dueDate === today) {
+    due.classList.add('is-today');
+    due.textContent = `오늘${time} 마감`;
+  } else {
+    due.textContent = `마감 ${todo.dueDate}${time}`;
+  }
+}
+
+function makeItem(todo) {
   const li = document.createElement('li');
   li.className = todo.done ? 'item done' : 'item';
 
@@ -90,16 +121,10 @@ function makeItem(todo, today) {
   if (todo.dueDate) {
     const due = document.createElement('span');
     due.className = 'due';
-    if (!todo.done && todo.dueDate === today) {
-      due.classList.add('is-today');
-      due.textContent = '오늘 마감';
-    } else if (!todo.done && todo.dueDate < today) {
-      due.classList.add('is-over');
-      due.textContent = `마감 지남 ${todo.dueDate}`;
-    } else {
-      due.textContent = `마감 ${todo.dueDate}`;
-    }
+    li._due = due;
+    li._todo = todo;
     li.append(due);
+    paintDue(due, todo);
   }
 
   const del = document.createElement('button');
@@ -115,8 +140,7 @@ function makeItem(todo, today) {
 }
 
 function render() {
-  const today = todayString();
-  const items = todos.map((t) => makeItem(t, today));
+  const items = todos.map((t) => makeItem(t));
   $('list').replaceChildren(...items);
   $('empty').hidden = todos.length > 0;
   // 목록이 화면에 붙은 뒤에 폭을 재서 그린다
@@ -161,6 +185,7 @@ $('add-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const titleInput = $('title');
   const dueInput = $('due');
+  const timeInput = $('due-time');
   const title = titleInput.value.trim();
   if (!title) {
     showMessage('할 일을 적어 주세요.');
@@ -172,10 +197,16 @@ $('add-form').addEventListener('submit', async (event) => {
   try {
     const created = await api('/api/todos', {
       method: 'POST',
-      body: JSON.stringify({ title, dueDate: dueInput.value || null }),
+      // 시각만 넣고 날짜를 비우면 오늘로 본다
+      body: JSON.stringify({
+        title,
+        dueDate: dueInput.value || (timeInput.value ? todayString() : null),
+        dueTime: timeInput.value || null,
+      }),
     });
     titleInput.value = '';
     dueInput.value = '';
+    timeInput.value = '';
     showMessage('');
     animateId = created.id;
     await load();
@@ -298,13 +329,12 @@ $('withdraw').addEventListener('click', async () => {
 });
 
 // ---------- 시작 ----------
-// 자정이 지나면 "오늘" 표시와 마감 배지를 새 날짜로 바꿉니다.
+// 마감 배지는 30초마다 다시 계산한다 (손글씨는 다시 그리지 않음).
+// 자정이 지나면 "오늘" 표시도 새 날짜로 바꿉니다.
 setInterval(() => {
-  if (todayString() !== shownDay) {
-    renderToday();
-    render();
-  }
-}, 60 * 1000);
+  if (todayString() !== shownDay) renderToday();
+  document.querySelectorAll('#list li').forEach((li) => li._due && paintDue(li._due, li._todo));
+}, 30 * 1000);
 
 // 화면 폭이 바뀌면 손글씨 줄바꿈을 다시 맞춘다
 let resizeTimer;

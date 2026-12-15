@@ -75,17 +75,22 @@ export function createSqliteStore(dbPath) {
       id         INTEGER PRIMARY KEY AUTOINCREMENT,
       title_enc  TEXT    NOT NULL,
       due_date   TEXT,
+      due_time   TEXT,
       done       INTEGER NOT NULL DEFAULT 0 CHECK (done IN (0, 1)),
       created_at TEXT    NOT NULL DEFAULT (datetime('now'))
     )
   `);
+  // 예전 DB 파일에 마감 시각 칸이 없으면 추가한다 (표 구조 바꾸기)
+  if (!db.prepare('PRAGMA table_info(todos)').all().some((c) => c.name === 'due_time')) {
+    db.exec('ALTER TABLE todos ADD COLUMN due_time TEXT');
+  }
   const stmt = {
     list: db.prepare(`
-      SELECT id, title_enc, due_date, done FROM todos
-      ORDER BY done ASC, due_date IS NULL ASC, due_date ASC, id ASC
+      SELECT id, title_enc, due_date, due_time, done FROM todos
+      ORDER BY done ASC, due_date IS NULL ASC, due_date ASC, due_time IS NULL ASC, due_time ASC, id ASC
     `),
-    get: db.prepare('SELECT id, title_enc, due_date, done FROM todos WHERE id = ?'),
-    insert: db.prepare('INSERT INTO todos (title_enc, due_date) VALUES (?, ?)'),
+    get: db.prepare('SELECT id, title_enc, due_date, due_time, done FROM todos WHERE id = ?'),
+    insert: db.prepare('INSERT INTO todos (title_enc, due_date, due_time) VALUES (?, ?, ?)'),
     setDone: db.prepare('UPDATE todos SET done = ? WHERE id = ?'),
     remove: db.prepare('DELETE FROM todos WHERE id = ?'),
   };
@@ -96,8 +101,8 @@ export function createSqliteStore(dbPath) {
     async list() {
       return stmt.list.all();
     },
-    async add(_ctx, titleEnc, dueDate) {
-      const r = stmt.insert.run(titleEnc, dueDate);
+    async add(_ctx, titleEnc, dueDate, dueTime) {
+      const r = stmt.insert.run(titleEnc, dueDate, dueTime);
       return stmt.get.get(Number(r.lastInsertRowid));
     },
     async setDone(_ctx, id, done) {
@@ -174,21 +179,21 @@ function restFailure(r) {
 }
 
 export function createSupabaseStore(client) {
-  const cols = 'id,title_enc,due_date,done';
+  const cols = 'id,title_enc,due_date,due_time,done';
   return {
     kind: 'supabase',
     label: 'Supabase · 클라우드',
     async list(ctx) {
-      const r = await client.call(`/rest/v1/todos?select=${cols}&order=done.asc,due_date.asc.nullslast,id.asc`, { token: ctx.token });
+      const r = await client.call(`/rest/v1/todos?select=${cols}&order=done.asc,due_date.asc.nullslast,due_time.asc.nullslast,id.asc`, { token: ctx.token });
       if (!r.ok) throw restFailure(r);
       return r.data;
     },
-    async add(ctx, titleEnc, dueDate) {
+    async add(ctx, titleEnc, dueDate, dueTime) {
       const r = await client.call(`/rest/v1/todos?select=${cols}`, {
         method: 'POST',
         token: ctx.token,
         prefer: 'return=representation',
-        body: { title_enc: titleEnc, due_date: dueDate },
+        body: { title_enc: titleEnc, due_date: dueDate, due_time: dueTime },
       });
       if (!r.ok) throw restFailure(r);
       return r.data[0];
@@ -371,6 +376,7 @@ export function createServer({ key, store, auth = null }) {
     id: Number(row.id),
     title: cipher.decrypt(row.title_enc),
     dueDate: row.due_date,
+    dueTime: row.due_time ? String(row.due_time).slice(0, 5) : null, // Supabase는 21:00:00 → 21:00
     done: row.done === 1 || row.done === true,
   });
 
@@ -467,7 +473,12 @@ export function createServer({ key, store, auth = null }) {
         if (!title || title.length > MAX_TITLE) throw new HttpError(400, `할 일은 1~${MAX_TITLE}자로 적어 주세요.`);
         const dueDate = body.dueDate === undefined || body.dueDate === null || body.dueDate === '' ? null : body.dueDate;
         if (dueDate !== null && !isValidDate(dueDate)) throw new HttpError(400, '마감일은 YYYY-MM-DD 형식이어야 합니다.');
-        return send(res, 201, toJson(await store.add(ctx, cipher.encrypt(title), dueDate)));
+        const dueTime = body.dueTime === undefined || body.dueTime === null || body.dueTime === '' ? null : body.dueTime;
+        if (dueTime !== null && (typeof dueTime !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(dueTime))) {
+          throw new HttpError(400, '마감 시각은 00:00~23:59 형식이어야 합니다.');
+        }
+        if (dueTime !== null && dueDate === null) throw new HttpError(400, '마감 시각을 넣으려면 마감일도 넣어 주세요.');
+        return send(res, 201, toJson(await store.add(ctx, cipher.encrypt(title), dueDate, dueTime)));
       }
       throw new HttpError(405, '허용되지 않는 요청입니다.');
     }

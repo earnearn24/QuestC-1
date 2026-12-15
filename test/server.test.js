@@ -38,6 +38,14 @@ test('할 일을 추가하고, 완료 표시하고, 삭제할 수 있다', async
   assert.ok(!list.some((t) => t.id === created.id));
 });
 
+test('마감 시각(시:분)을 저장하고, 같은 날이면 시각 순으로 정렬한다', async () => {
+  const late = await (await fetch(`${base}/api/todos`, json('POST', { title: '밤', dueDate: '2030-01-01', dueTime: '21:00' }))).json();
+  const early = await (await fetch(`${base}/api/todos`, json('POST', { title: '아침', dueDate: '2030-01-01', dueTime: '08:30' }))).json();
+  assert.equal(late.dueTime, '21:00');
+  const list = await (await fetch(`${base}/api/todos`)).json();
+  assert.ok(list.findIndex((t) => t.id === early.id) < list.findIndex((t) => t.id === late.id));
+});
+
 test('SQL Injection: 공격용 문자열은 글자 그대로 저장될 뿐 SQL로 실행되지 않는다', async () => {
   const attacks = ["' OR '1'='1", "x'); DROP TABLE todos; --", '"; DELETE FROM todos; --'];
   for (const title of attacks) {
@@ -66,6 +74,9 @@ test('잘못된 입력은 거절된다', async () => {
   assert.equal((await fetch(`${base}/api/todos`, json('POST', { title: '   ' }))).status, 400);
   assert.equal((await fetch(`${base}/api/todos`, json('POST', { title: 'a'.repeat(201) }))).status, 400);
   assert.equal((await fetch(`${base}/api/todos`, json('POST', { title: 'ok', dueDate: '2026-02-30' }))).status, 400);
+  assert.equal((await fetch(`${base}/api/todos`, json('POST', { title: 'ok', dueDate: '2030-01-01', dueTime: '25:00' }))).status, 400);
+  assert.equal((await fetch(`${base}/api/todos`, json('POST', { title: 'ok', dueDate: '2030-01-01', dueTime: "9'; DROP" }))).status, 400);
+  assert.equal((await fetch(`${base}/api/todos`, json('POST', { title: 'ok', dueTime: '09:00' }))).status, 400); // 날짜 없이 시각만
   assert.equal((await fetch(`${base}/api/todos`, { method: 'POST', body: 'title=x' })).status, 415);
 });
 

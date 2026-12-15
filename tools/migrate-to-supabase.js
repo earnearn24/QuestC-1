@@ -32,7 +32,7 @@ if (!fs.existsSync(dbPath)) {
   process.exit(0);
 }
 const db = new DatabaseSync(dbPath, { readOnly: true });
-const rows = db.prepare('SELECT id, title_enc, due_date, done FROM todos ORDER BY id').all();
+const rows = db.prepare('SELECT * FROM todos ORDER BY id').all();
 const donePath = path.join(ROOT, 'data', 'migrated.json');
 const migrated = new Set(fs.existsSync(donePath) ? JSON.parse(fs.readFileSync(donePath, 'utf8')) : []);
 const todo = rows.filter((r) => !migrated.has(r.id));
@@ -56,7 +56,7 @@ for (const r of todo) {
   const res = await client.call('/rest/v1/todos', {
     method: 'POST',
     token: login.data.access_token,
-    body: { title_enc: r.title_enc, due_date: r.due_date, done: r.done === 1 },
+    body: { title_enc: r.title_enc, due_date: r.due_date, due_time: r.due_time ?? null, done: r.done === 1 },
   });
   if (res.ok) {
     migrated.add(r.id);

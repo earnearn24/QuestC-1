@@ -68,3 +68,10 @@
 - **확인 1 (RLS·권한):** 로그인하지 않고 publishable 키만으로 Supabase에 직접 요청하니 `todos`, `profiles` 둘 다 `401 permission denied`. 로그인 안 한 사람은 아무것도 못 읽는다. (`screenshots/supabase-0-anon-blocked.txt`)
 - **시행착오 6:** Supabase 설정을 조회해 보니 "Confirm email"이 아직 켜져 있었다(`mailer_autoconfirm: false`). 이대로면 가입할 때마다 인증 메일을 눌러야 하고, 무료 요금제의 메일 발송 한도에 걸리기 쉽다.
 - `.env`의 `DB_DRIVER`를 `supabase`로 바꾸고 다시 켜니, 상태줄이 "저장소: Supabase · 클라우드"로 바뀌고 로그인 화면이 나왔다.
+
+### 16:20 기능 추가: 마감 시각(시:분)과 1시간 이내 깜박임 (시윤 요청)
+- 요청: "시간이랑 분도 넣을 수 있게, 1시간 이내 일은 번쩍거리게."
+- DB에 `due_time` 칸을 더했다. SQLite는 이미 만든 `todo.db`가 있어서, 켤 때 칸이 없으면 `ALTER TABLE`로 붙이도록 했다(기존 할 일 3개는 그대로). Supabase는 `schema.sql`에 `add column if not exists`를 넣어, 이미 만든 표에도 다시 실행하면 칸만 더해진다.
+- 백엔드 검증: 시각은 `00:00~23:59` 형식만 받고, **날짜 없이 시각만** 오면 거절. 화면에서는 시각만 넣으면 날짜를 오늘로 채워 보낸다.
+- **시행착오 7:** 처음엔 1분마다 목록 전체를 다시 그리려 했는데, 그러면 손글씨 캔버스가 매번 새로 그려진다. 배지 글자만 30초마다 다시 계산하도록 나눴다.
+- 확인: 테스트 15개 통과(시각 정렬, `25:00`·`9'; DROP` 같은 시각 거절 추가). 35분 남은 할 일의 배지가 깜박이는 화면을 캡처. (`screenshots/feature-due-soon-blink.png`)
