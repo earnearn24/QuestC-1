@@ -175,8 +175,8 @@ function decodeJwtPayload(token) {
 function restFailure(r) {
   if (r.status === 401) return new HttpError(401, '로그인이 필요해요.');
   console.error('Supabase 오류 상태:', r.status, r.data?.code ?? '');
-  // 42703 = 없는 칸. 코드는 새 칸(due_time)을 쓰는데 Supabase 표가 옛 모양일 때
-  if (r.data?.code === '42703') {
+  // 42703(읽을 때)·PGRST204(쓸 때) = 없는 칸. 코드는 새 칸(due_time)을 쓰는데 Supabase 표가 옛 모양일 때
+  if (r.data?.code === '42703' || r.data?.code === 'PGRST204') {
     console.error('  → Supabase 표가 최신이 아니에요. SQL Editor에서 supabase/schema.sql을 다시 실행하세요.');
     return new HttpError(502, 'Supabase 표가 최신 모양이 아니에요. schema.sql을 다시 실행해 주세요.');
   }

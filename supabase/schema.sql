@@ -107,3 +107,6 @@ $$;
 
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- 표 모양을 바꾼 뒤 Supabase API(PostgREST)가 새 칸을 바로 알도록 다시 읽게 한다
+notify pgrst, 'reload schema';
