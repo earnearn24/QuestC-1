@@ -10,6 +10,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test",
-    "icons": "node tools/make-icons.js"
+    "icons": "node tools/make-icons.js",
+    "migrate": "node tools/migrate-to-supabase.js"
   }
 }
