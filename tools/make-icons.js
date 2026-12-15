@@ -1,4 +1,4 @@
-// PWA 아이콘(파란 바탕 + 흰 체크 표시) PNG를 만듭니다. 실행: npm run icons
+// PWA 아이콘(검은 바탕 + 밝은 회색 체크 표시, 심야접속 톤) PNG를 만듭니다. 실행: npm run icons
 // 외부 프로그램 없이 PNG 파일 형식을 직접 써서 만듭니다.
 
 import fs from 'node:fs';
@@ -7,8 +7,8 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const OUT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'icons');
-const BG = [0x2f, 0x5b, 0xea];
-const FG = [0xff, 0xff, 0xff];
+const BG = [0x00, 0x00, 0x00];
+const FG = [0xc5, 0xc5, 0xc5];
 // 체크 표시 꺾은선 (0~1 비율 좌표). 가운데 60% 안에 들어가서 둥근 아이콘으로 잘려도 보입니다.
 const CHECK = [
   [0.29, 0.52],

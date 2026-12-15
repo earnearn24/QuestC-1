@@ -3,34 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#2F5BEA">
-  <meta name="description" content="할 일과 마감일을 적어 두는 My Todo">
-  <title>My Todo</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="할일접속 — 할 일을 손글씨로 적어 두는 PC통신 감성 할 일 앱">
+  <title>할일접속</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
   <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <main class="card">
+  <!-- 접속 화면: ATDT로 전화를 걸어 BBS에 접속하는 연출 -->
+  <section id="intro" class="intro">
+    <p class="logo">할일접속</p>
+    <p class="tag">오늘 할 일에 접속합니다</p>
+    <div class="acts">
+      <button type="button" class="dial" id="dialbtn">ATDT 01310333</button>
+      <button type="button" class="quiet" id="quietbtn">바로 접속</button>
+    </div>
+    <pre id="bootlog" class="bootlog cursor" hidden></pre>
+    <p class="skiphint" id="skiphint" hidden>화면을 누르면 바로 들어갑니다</p>
+  </section>
+
+  <main class="card" id="main" hidden>
     <header class="head">
-      <h1>My Todo</h1>
+      <h1>할일접속</h1>
+      <p class="sub">TODO BBS · 회선은 느려도 할 일은 끝낸다</p>
       <p class="today" id="today"></p>
     </header>
 
-    <form class="add" id="add-form" autocomplete="off">
-      <label class="sr-only" for="title">할 일</label>
-      <input id="title" type="text" placeholder="할 일을 입력하세요" maxlength="200" required>
-      <label class="sr-only" for="due">마감일</label>
-      <input id="due" type="date">
-      <button type="submit">추가</button>
-    </form>
+    <!-- 로그인·회원가입 (Supabase 단계에서만 보임) -->
+    <section id="auth" class="auth panel" hidden>
+      <p class="ptitle">접속 인증</p>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-login" aria-selected="true">로그인</button>
+        <button type="button" role="tab" id="tab-signup" aria-selected="false">회원가입</button>
+      </div>
+
+      <form id="login-form" class="stack" autocomplete="on">
+        <label>이메일 <input id="login-email" type="email" autocomplete="username" required></label>
+        <label>비밀번호 <input id="login-password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="primary">로그인</button>
+      </form>
+
+      <form id="signup-form" class="stack" hidden autocomplete="off">
+        <label>이름 <input id="su-name" type="text" maxlength="40" required></label>
+        <label>생년월일 <input id="su-birth" type="date" required></label>
+        <fieldset class="email-row">
+          <legend>이메일</legend>
+          <input id="su-email-id" type="text" aria-label="이메일 아이디" placeholder="아이디" required>
+          <span aria-hidden="true">@</span>
+          <select id="su-email-domain" aria-label="이메일 도메인">
+            <option>naver.com</option>
+            <option>gmail.com</option>
+            <option>daum.net</option>
+            <option>hanmail.net</option>
+            <option>kakao.com</option>
+            <option>nate.com</option>
+            <option value="">직접 입력</option>
+          </select>
+          <input id="su-email-custom" type="text" aria-label="이메일 도메인 직접 입력" placeholder="example.com" hidden>
+        </fieldset>
+        <label>비밀번호 <small>(영문+숫자 8자 이상)</small> <input id="su-password" type="password" autocomplete="new-password" required></label>
+        <label>비밀번호 확인 <input id="su-password2" type="password" autocomplete="new-password" required></label>
+        <div class="consent">
+          <p><strong>[필수] 개인정보 수집·이용 동의</strong></p>
+          <p>수집 항목: 이름, 생년월일, 이메일, 비밀번호(복원할 수 없는 형태로 저장)<br>
+            목적: 회원 확인과 할 일 저장<br>
+            보유 기간: <strong>회원 탈퇴 시까지 보유하며, 탈퇴 즉시 파기합니다.</strong><br>
+            이름·생년월일·할 일은 암호화해서 저장합니다. 데이터는 Supabase(클라우드)에 맡겨 보관합니다.</p>
+          <label class="check"><input id="su-consent" type="checkbox" required> 위 내용에 동의합니다</label>
+        </div>
+        <button type="submit" class="primary">회원가입</button>
+      </form>
+    </section>
+
+    <!-- 할 일 -->
+    <section id="todo" class="panel" hidden>
+      <p class="ptitle">할 일 게시판</p>
+      <form class="add" id="add-form" autocomplete="off">
+        <span class="prompt" aria-hidden="true">&gt;</span>
+        <label class="sr-only" for="title">할 일</label>
+        <input id="title" type="text" placeholder="할 일을 입력하세요" maxlength="200" required>
+        <label class="sr-only" for="due">마감일</label>
+        <input id="due" type="date">
+        <button type="submit">추가</button>
+      </form>
+      <ul class="list" id="list"></ul>
+      <p class="empty" id="empty" hidden>아직 할 일이 없어요. 위에서 추가해 보세요.</p>
+    </section>
 
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
 
-    <ul class="list" id="list"></ul>
-    <p class="empty" id="empty" hidden>아직 할 일이 없어요. 위에서 추가해 보세요.</p>
+    <footer class="foot">
+      <span class="store" id="store"></span>
+      <span class="who" id="who"></span>
+      <button type="button" class="link" id="logout" hidden>로그아웃</button>
+      <button type="button" class="link danger" id="withdraw" hidden>회원 탈퇴</button>
+    </footer>
   </main>
 </body>
 </html>

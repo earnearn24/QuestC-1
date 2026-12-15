@@ -1,12 +1,15 @@
 // 서비스 워커: 앱 화면 파일(HTML, CSS, JS, 아이콘)을 저장해 두는 PWA 도우미
 // 할 일 데이터(/api/)는 저장하지 않고 항상 백엔드에서 새로 가져옵니다.
 
-const CACHE = 'my-todo-v1';
+const CACHE = 'halil-v3';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/style.css',
   '/app.js',
+  '/handwriting.js',
+  '/stroke-engine.js',
+  '/confetti.js',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

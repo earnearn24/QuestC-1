@@ -1,13 +1,13 @@
 {
-  "name": "My Todo",
-  "short_name": "My Todo",
-  "description": "할 일과 마감일을 적어 두는 My Todo",
+  "name": "할일접속",
+  "short_name": "할일접속",
+  "description": "할 일을 손글씨로 적어 두는 PC통신 감성 할 일 앱",
   "lang": "ko",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f3f5f9",
-  "theme_color": "#2F5BEA",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

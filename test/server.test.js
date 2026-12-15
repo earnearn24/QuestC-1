@@ -4,13 +4,13 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { createServer } from '../server.js';
+import { createServer, createSqliteStore } from '../server.js';
 
 let server;
 let base;
 
 before(async () => {
-  server = createServer({ dbPath: ':memory:', key: crypto.randomBytes(32) });
+  server = createServer({ key: crypto.randomBytes(32), store: createSqliteStore(':memory:') });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
 });
@@ -57,7 +57,7 @@ test('SQL Injection: 주소의 id에 SQL을 넣으면 거절된다', async () =>
 
 test('할 일 내용은 DB에 암호문으로 저장된다', async () => {
   const created = await (await fetch(`${base}/api/todos`, json('POST', { title: '비밀 할 일' }))).json();
-  const row = server.db.prepare('SELECT title_enc FROM todos WHERE id = ?').get(created.id);
+  const row = server.store.db.prepare('SELECT title_enc FROM todos WHERE id = ?').get(created.id);
   assert.ok(row.title_enc.startsWith('v1:'));
   assert.ok(!row.title_enc.includes('비밀'));
 });
