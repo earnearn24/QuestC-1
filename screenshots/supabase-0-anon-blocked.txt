@@ -1,0 +1,4 @@
+로그인하지 않은 상태(publishable 키만)로 Supabase에 직접 요청한 결과 — 2026-12-15 16:08 KST
+GET /rest/v1/todos → 401 42501 permission denied for table todos
+GET /rest/v1/profiles → 401 42501 permission denied for table profiles
+→ 로그인하지 않은 사람은 할 일 표와 회원 표를 전혀 읽을 수 없다 (anon 권한 회수 + RLS).

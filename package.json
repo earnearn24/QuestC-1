@@ -11,6 +11,7 @@
     "start": "node server.js",
     "test": "node --test",
     "icons": "node tools/make-icons.js",
-    "migrate": "node tools/migrate-to-supabase.js"
+    "migrate": "node tools/migrate-to-supabase.js",
+    "rotate-key": "node tools/rotate-key.js"
   }
 }

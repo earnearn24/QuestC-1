@@ -57,3 +57,14 @@
   - **확인:** 3000번 포트에 아무것도 없고(`Get-NetTCPConnection`), 주소로 새로 접속하면 "연결 거부"가 나는 것으로 서버가 꺼진 것을 확인했다. 새로고침이 실제로 일어나지 않았던 것.
 - 서버를 다시 켜고 접속하니 완료·삭제 상태까지 그대로 남아 있었다. (`screenshots/local-5-after-restart.jpg`)
 - DB 파일을 직접 열어 보니 할 일 내용은 `v1:...` 암호문으로만 들어 있었다. (`screenshots/local-6-db-encrypted.txt`)
+
+### 16:07 Supabase 준비 (시윤 직접)
+- 시윤이 Supabase 프로젝트를 만들고 `supabase/schema.sql`을 SQL Editor에서 실행, `.env`에 주소와 publishable 키를 넣었다.
+- **시행착오 4:** `.env`에 `SUPABASE_URL=SUPABASE_URL=https://...`처럼 이름이 두 번 들어가 있었다. 대시보드에서 줄째로 복사해 붙여 넣으면서 생긴 일.
+  - **해결:** 앞의 중복된 `SUPABASE_URL=`을 지웠다. (키 값은 보지 않고 그 줄만 고침)
+- **시행착오 5:** 설정을 확인하려고 채팅에 올린 `.env` 캡처에 할 일 암호화 키(`TODO_ENC_KEY`)가 그대로 보였다. 비공개 채팅이지만 키가 화면 밖으로 나간 셈이다.
+  - **해결:** `tools/rotate-key.js`를 만들어 키를 새로 바꿨다. SQLite의 할 일 3개를 옛 키로 풀어 새 키로 다시 암호화했고, 새 키로 모두 읽히는 것을 확인했다. Supabase로 옮기기 **전에** 바꿔서 클라우드에는 새 키 암호문만 올라간다.
+  - **배운 점:** `.env`를 캡처할 때는 값 부분을 가린다.
+- **확인 1 (RLS·권한):** 로그인하지 않고 publishable 키만으로 Supabase에 직접 요청하니 `todos`, `profiles` 둘 다 `401 permission denied`. 로그인 안 한 사람은 아무것도 못 읽는다. (`screenshots/supabase-0-anon-blocked.txt`)
+- **시행착오 6:** Supabase 설정을 조회해 보니 "Confirm email"이 아직 켜져 있었다(`mailer_autoconfirm: false`). 이대로면 가입할 때마다 인증 메일을 눌러야 하고, 무료 요금제의 메일 발송 한도에 걸리기 쉽다.
+- `.env`의 `DB_DRIVER`를 `supabase`로 바꾸고 다시 켜니, 상태줄이 "저장소: Supabase · 클라우드"로 바뀌고 로그인 화면이 나왔다.
