@@ -62,7 +62,8 @@ for (const r of todo) {
     migrated.add(r.id);
     ok++;
   } else {
-    console.log(`SQLite ${r.id}번을 옮기지 못했어요 (상태 ${res.status}).`);
+    console.log(`SQLite ${r.id}번을 옮기지 못했어요 (상태 ${res.status}${res.data?.code ? ' ' + res.data.code : ''}).`);
+    if (res.data?.code === '42703') console.log('  → Supabase 표에 due_time 칸이 없어요. schema.sql을 SQL Editor에서 다시 실행하세요.');
   }
 }
 fs.writeFileSync(donePath, JSON.stringify([...migrated]));
