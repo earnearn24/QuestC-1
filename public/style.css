@@ -159,7 +159,8 @@ input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.6); }
 .intro .logo { color: var(--ink-hi); letter-spacing: .5em; font-size: 1.5em; margin: 0 0 6px; }
 .intro .tag { color: var(--ink-lo); letter-spacing: .14em; margin: 0 0 30px; }
 .intro .acts { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-.intro .dial { font-size: 1.05em; letter-spacing: .14em; padding: 8px 22px; border-color: var(--accent-dim); }
+.intro .dial { font-size: 1.05em; letter-spacing: .14em; padding: 8px 22px; border-color: var(--accent-dim); color: var(--ink-hi); }
+.intro .dial small { display: block; font-size: .72em; letter-spacing: .08em; color: var(--ink); }
 .intro .quiet { border: 0; color: var(--ink-faint); padding: 0; }
 .intro .quiet:hover { color: var(--accent); background: none; }
 .bootlog {

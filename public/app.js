@@ -314,20 +314,23 @@ window.addEventListener('resize', () => {
 });
 
 // ---------- 접속 화면 (ATDT) — 심야접속의 접속 연출을 이어받음 ----------
+// 시간표는 심야접속과 같다 (약 15초)
 const LOG_DIAL = [
-  [0, 'ATDT 01310333'],
-  [350, 'DIALING ........'],
-  [1500, 'CARRIER DETECTED'],
-  [2100, 'HANDSHAKE  V.32bis'],
-  [2900, 'TRAINING ............'],
-  [3900, 'PROTOCOL: LAP-M   COMPRESSION: V.42bis'],
-  [4600, 'CONNECT 14400'],
-  [5100, '할일접속 BBS에 오신 것을 환영합니다.\n회선은 느려도, 할 일은 끝냅니다.'],
+  [0, 'ATDT 01310334'],
+  [300, 'DIALING ........'],
+  [2200, 'CARRIER DETECTED'],
+  [3100, 'HANDSHAKE  V.32bis'],
+  [4800, 'TRAINING ............'],
+  [8800, 'EQUALIZING ......'],
+  [11700, 'PROTOCOL: LAP-M   COMPRESSION: V.42bis'],
+  [14900, 'CONNECT 14400'],
+  [15500, '할일접속 BBS에 오신 것을 환영합니다.\n회선은 느려도, 할 일은 끝냅니다.'],
 ];
-const LOG_QUICK = [
-  [0, 'ATDT 01310333'],
-  [250, 'CONNECT 14400'],
-  [600, '할일접속 BBS에 오신 것을 환영합니다.'],
+// 광랜: 기다림 없이 바로
+const LOG_FAST = [
+  [0, 'LAN LINK UP  1000Mbps FULL-DUPLEX'],
+  [250, 'CONNECT 1000000000'],
+  [500, '할일접속 BBS에 오신 것을 환영합니다.'],
 ];
 let bootTimers = [];
 let entered = false;
@@ -345,7 +348,7 @@ function enterApp() {
 function dial(lines, endPause) {
   if (bootTimers.length) return;
   $('dialbtn').disabled = true;
-  $('quietbtn').disabled = true;
+  $('fastbtn').disabled = true;
   const log = $('bootlog');
   log.hidden = false;
   log.textContent = '';
@@ -365,8 +368,8 @@ function dial(lines, endPause) {
   setTimeout(() => $('intro').addEventListener('click', enterApp, { once: true }), 50);
 }
 
-$('dialbtn').addEventListener('click', () => dial(LOG_DIAL, 1400));
-$('quietbtn').addEventListener('click', () => dial(LOG_QUICK, 700));
+$('dialbtn').addEventListener('click', () => dial(LOG_DIAL, 1500));
+$('fastbtn').addEventListener('click', () => dial(LOG_FAST, 600));
 
 async function start() {
   try {

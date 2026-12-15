@@ -1,0 +1,4 @@
+SQLite 파일 data/todo.db 의 todos 표 (2026-12-15, 서버 재시작 후)
+9 v1:4H52t7TIEUNos2oI:Lo/r2HUCduppmBKHH6ywsA==:Mgw… 2026-12-15 0
+11 v1:+pNVvBi/a61xuS81:aY9aa1DuAhM2kvUJmk5ThQ==:2XT… 2026-12-14 1
+12 v1:6fXEfDJXsAMaeaGh:2jLQpSuUPaFCx4TsoxBT4w==:Qm0… null 0
