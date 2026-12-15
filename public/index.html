@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2F5BEA">
+  <meta name="description" content="할 일과 마감일을 적어 두는 My Todo">
+  <title>My Todo</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="card">
+    <header class="head">
+      <h1>My Todo</h1>
+      <p class="today" id="today"></p>
+    </header>
+
+    <form class="add" id="add-form" autocomplete="off">
+      <label class="sr-only" for="title">할 일</label>
+      <input id="title" type="text" placeholder="할 일을 입력하세요" maxlength="200" required>
+      <label class="sr-only" for="due">마감일</label>
+      <input id="due" type="date">
+      <button type="submit">추가</button>
+    </form>
+
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+    <ul class="list" id="list"></ul>
+    <p class="empty" id="empty" hidden>아직 할 일이 없어요. 위에서 추가해 보세요.</p>
+  </main>
+</body>
+</html>
