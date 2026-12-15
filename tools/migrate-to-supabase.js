@@ -43,11 +43,14 @@ const client = createSupabaseClient({
   url: process.env.SUPABASE_URL?.trim(),
   key: process.env.SUPABASE_PUBLISHABLE_KEY?.trim(),
 });
-const email = await ask('Supabase 계정 이메일: ');
-const password = await ask('비밀번호(입력이 보이지 않아요): ', true);
+console.log('※ Supabase 대시보드(운영자) 계정이 아니라, 할일접속 앱에서 회원가입한 계정으로 로그인합니다.');
+const email = await ask('할일접속 앱에서 가입한 이메일: ');
+const password = await ask('그 계정의 비밀번호(입력이 보이지 않아요): ', true);
 const login = await client.call('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
 if (!login.ok) {
-  console.log('로그인하지 못했어요. 앱에서 먼저 회원가입했는지, 이메일·비밀번호가 맞는지 확인하세요.');
+  console.log('로그인하지 못했어요.');
+  console.log('  → Supabase 대시보드에 들어갈 때 쓰는 계정이 아니라, http://localhost:3000 의 할일접속 앱에서 [회원가입]한 계정이어야 해요.');
+  console.log('  → 아직 앱에서 가입하지 않았다면 먼저 가입한 뒤 다시 실행하세요.');
   process.exit(1);
 }
 
