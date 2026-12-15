@@ -5,7 +5,7 @@
 **할일접속**은 PC통신(BBS) 화면을 닮은 할 일(Todo) 웹앱(PWA)입니다. 처음에는 노트북의 **로컬 DB(SQLite)**로 만들고, 이어서 **클라우드 DB(Supabase)**로 바꿨습니다.
 
 - 요구사항: [PRD.md](PRD.md)
-- 시행착오 기록: [docs/devlog.md](docs/devlog.md) (시간순, 시행착오 11건)
+- 시행착오 기록: [docs/devlog.md](docs/devlog.md) (시간순, 시행착오 12건)
 
 ![접속 화면: ATDT 01310334](screenshots/00-intro-atdt.jpg)
 
