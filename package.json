@@ -1,7 +1,7 @@
 {
   "name": "questc-1-todo",
   "version": "1.0.0",
-  "description": "아이펠 에이전트 4기 Quest C-1 페어프로그래밍 실습: My Todo 웹앱(PWA)",
+  "description": "아이펠 에이전트 4기 Quest C-1 페어프로그래밍 실습: 할일접속 Todo 웹앱(PWA)",
   "private": true,
   "type": "module",
   "engines": {
