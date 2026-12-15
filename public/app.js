@@ -10,6 +10,7 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 let config = { auth: false, storeLabel: '' };
 let todos = [];
 let animateId = null; // 방금 추가해서 손글씨로 써 나갈 할 일
+let loadGen = 0; // 계정이 바뀌면 늘어남: 늦게 도착한 이전 계정의 응답은 버린다
 let shownDay = '';
 let msgTimer;
 
@@ -149,8 +150,11 @@ function render() {
 }
 
 async function load() {
+  const gen = loadGen;
   try {
-    todos = await api('/api/todos');
+    const list = await api('/api/todos');
+    if (gen !== loadGen) return; // 그사이 로그아웃·계정 전환됨
+    todos = list;
     render();
   } catch (err) {
     handleError(err);
@@ -219,7 +223,17 @@ $('add-form').addEventListener('submit', async (event) => {
 });
 
 // ---------- 로그인·회원가입 (Supabase 단계) ----------
+// 화면에 남은 이전 사용자의 목록을 지운다 (메모리와 화면 모두)
+function clearTodos() {
+  loadGen++;
+  todos = [];
+  animateId = null;
+  $('list').replaceChildren();
+  $('empty').hidden = true;
+}
+
 function showAuth() {
+  clearTodos();
   $('auth').hidden = false;
   $('todo').hidden = true;
   $('logout').hidden = true;
@@ -228,6 +242,7 @@ function showAuth() {
 }
 
 async function showTodo() {
+  clearTodos(); // 새 사용자의 목록을 받기 전까지는 빈 화면
   $('auth').hidden = true;
   $('todo').hidden = false;
   if (config.auth) {
